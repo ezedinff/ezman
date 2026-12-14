@@ -32,9 +32,14 @@ impl HttpEngine {
     }
 
     pub fn with_config(config: HttpEngineConfig) -> Result<Self> {
+        // Do not inherit HTTP_PROXY / ALL_PROXY. A dead local proxy (common in dev
+        // shells) fails every call with "connection refused" before headers or body
+        // are sent. Postman uses the system proxy, which is separate, and there is
+        // no proxy setting in the app.
         let mut builder = Client::builder()
             .timeout(config.timeout)
-            .redirect(Policy::limited(config.max_redirects));
+            .redirect(Policy::limited(config.max_redirects))
+            .no_proxy();
 
         if config.danger_accept_invalid_certs {
             builder = builder.danger_accept_invalid_certs(true);
