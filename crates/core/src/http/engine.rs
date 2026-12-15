@@ -1,3 +1,4 @@
+use std::error::Error;
 use std::time::{Duration, Instant};
 use reqwest::{Client, Method, redirect::Policy};
 use crate::auth::apply_auth;
@@ -201,6 +202,13 @@ impl HttpEngine {
                     "Error".to_string()
                 };
 
+                let mut error = e.to_string();
+                let mut source = e.source();
+                while let Some(cause) = source {
+                    error.push_str(&format!("\nCaused by: {}", cause));
+                    source = cause.source();
+                }
+
                 HttpResponse {
                     status,
                     status_text,
@@ -208,7 +216,7 @@ impl HttpEngine {
                     body: String::new(),
                     duration_ms,
                     size_bytes: 0,
-                    error: Some(e.to_string()),
+                    error: Some(error),
                 }
             }
         }

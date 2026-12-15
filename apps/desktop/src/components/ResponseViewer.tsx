@@ -432,7 +432,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
           <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-semibold text-rose-200">Execution Error</p>
-            <p className="text-[11px] font-mono mt-0.5 leading-relaxed">{displayResponse.error}</p>
+            <p className="text-[11px] font-mono mt-0.5 leading-relaxed whitespace-pre-wrap break-words">{displayResponse.error}</p>
           </div>
         </div>
       )}

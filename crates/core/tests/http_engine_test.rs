@@ -47,6 +47,7 @@ async fn test_http_engine_get_and_post() {
                         let _ = stream.write_all(resp.as_bytes()).await;
                         let _ = stream.flush().await;
                     }
+
                 });
             }
         }
@@ -106,4 +107,22 @@ async fn test_http_engine_get_and_post() {
     let gql_resp = engine.execute(&gql_req, None).await;
     assert_eq!(gql_resp.status, 200, "Error: {:?}", gql_resp.error);
     assert!(gql_resp.body.contains("\"name\":\"Alice\""));
+}
+
+#[tokio::test]
+async fn test_request_error_includes_cause() {
+    let mut request = RequestItem::new(
+        "invalid",
+        "Invalid header",
+        HttpMethod::GET,
+        "http://127.0.0.1/",
+    );
+    request.headers.push(KeyValueItem::new("invalid header", "value"));
+
+    let response = HttpEngine::new().unwrap().execute(&request, None).await;
+
+    assert_eq!(response.status, 0);
+    let error = response.error.unwrap();
+    assert!(error.contains("\nCaused by:"), "{error}");
+    assert!(error.contains("invalid HTTP header name"), "{error}");
 }
